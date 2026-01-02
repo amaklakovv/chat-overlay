@@ -4,10 +4,10 @@ const path = require('path');
 let mainWindow;
 
 function createWindow() {
-    const PrimaryDisplay = screen.getPrimaryDisplay();
-    const { width, height } = PrimaryDisplay.workAreaSize;
+    const primaryDisplay = screen.getPrimaryDisplay();
+    const { width, height } = primaryDisplay.workAreaSize;
 
-    MainWindow = new BrowserWindow({
+    mainWindow = new BrowserWindow({
         width: 300,
         height: height,
         x: width - 300,
@@ -18,21 +18,23 @@ function createWindow() {
         resizable: false,
         skipTaskbar: true,
         webPreferences: {
-            PreLoad: path.join(__dirname, 'preload.js'),
+            preload: path.join(__dirname, 'preload.cjs'),
             nodeIntegration: false,
             contextIsolation: true
         }
     });
 
-    const StartUrl = process.env.ELECTRON_START_URL || `file://${path.join(__dirname, '../dist/index.html')}`;
-    MainWindow.loadURL(StartUrl);
+    const startUrl = process.env.ELECTRON_START_URL || `file://${path.join(__dirname, '../dist/index.html')}`;
+    mainWindow.loadURL(startUrl);
 
     ipcMain.on('set-ignore-mouse-events', (event, ignore, options) => {
         const win = BrowserWindow.fromWebContents(event.sender);
         win.setIgnoreMouseEvents(ignore, options);
     });
-
-    app.on('window-all-closed', () => {
-        if (process.platform !== 'darwin') { app.quit(); }
-    });
 }
+
+app.whenReady().then(createWindow);
+
+app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') { app.quit(); }
+});

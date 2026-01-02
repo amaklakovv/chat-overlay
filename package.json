@@ -2,9 +2,12 @@
   "name": "chat-overlay",
   "private": true,
   "version": "0.0.0",
+  "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently -k \"cross-env BROWSER=none npm run react:start\" \"npm run electron:start\"",
+    "react:start": "vite",
+    "electron:start": "wait-on tcp:5173 && cross-env ELECTRON_START_URL=http://localhost:5173 electron .",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
